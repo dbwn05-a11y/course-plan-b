@@ -30,3 +30,102 @@ p {
   font-size: 18px;
   line-height: 1.7;
 }
+
+.auth-panel {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.auth-panel h2 {
+  margin: 0 0 20px;
+  font-size: 24px;
+}
+
+.auth-panel p {
+  overflow-wrap: anywhere;
+}
+
+.auth-form {
+  display: grid;
+  gap: 12px;
+}
+
+.auth-form label {
+  font-weight: bold;
+}
+
+.auth-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid #9ca3af;
+  border-radius: 8px;
+  font: inherit;
+}
+
+button {
+  min-height: 44px;
+  padding: 12px 18px;
+  border: 1px solid #1d4ed8;
+  border-radius: 8px;
+  background-color: #1d4ed8;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background-color: #1e40af;
+}
+
+button:disabled,
+input:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.auth-panel > button {
+  margin-top: 16px;
+}
+
+.auth-switch {
+  background-color: white;
+  color: #1d4ed8;
+}
+
+.auth-switch:hover:not(:disabled) {
+  background-color: #eff6ff;
+}
+
+.hint {
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.error {
+  margin: 12px 0;
+  font-size: 15px;
+  color: #b91c1c;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 16px;
+  }
+
+  main {
+    margin: 24px auto;
+    padding: 20px;
+  }
+
+  h1 {
+    font-size: 28px;
+  }
+}
