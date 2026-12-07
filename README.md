@@ -43,30 +43,94 @@
 - 2026-11-25: 주제 선정, 초기 기능 범위 정리, GitHub 저장소 생성.
 - 2026-12-03: 화면 흐름과 데이터 구조 설계 문서 작성 및 병합.
 - 2026-12-07: React 기본 화면 작성, 로컬 화면 확인, 배포용 빌드 성공.
+- 2026-12-07: Firebase 이메일·비밀번호 회원가입, 로그인, 로그아웃 구현 및 동작 확인.
 
-현재는 서비스 이름과 소개 문구를 표시하는 기본 화면까지 구현했다.
-로그인, 강의 관리, 대안 시간표 생성과 저장 기능은 구현 예정이다.
+현재는 기본 소개 화면과 회원가입·로그인·로그아웃 기능을 구현했다.
+로그인 상태를 확인하는 동안 로딩 문구를 표시하고, 로그인 여부에 따라 화면을 전환한다.
+강의 관리, 대안 시간표 생성과 저장 기능은 구현 예정이다.
 
-## 설치 및 실행
+## 설치 및 Firebase 설정
 
 Node.js 24.22.0과 npm 11.19.1 환경에서 확인했다.
 
 ```bash
 git clone https://github.com/dbwn05-a11y/course-plan-b.git
 cd course-plan-b/web
-npm install
+npm ci
+```
+
+Firebase Console에서 프로젝트와 웹 앱을 등록하고,
+Authentication의 로그인 방법에서 이메일/비밀번호를 사용 설정한다.
+
+web 폴더의 `.env.example`을 같은 폴더에 복사하여 `.env.local`로 저장한다.
+각 항목에 Firebase 웹 앱 설정 값을 입력한다.
+
+```dotenv
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+```
+
+`.env.local`은 Git 추적에서 제외되며, 저장소에는 설정 예시인 `.env.example`을 포함한다.
+환경변수를 변경하면 개발 서버를 다시 실행한다.
+
+## 실행
+
+web 폴더에서 실행한다.
+
+```bash
 npm run dev
 ```
 
 터미널에 표시되는 Local 주소를 브라우저에서 연다.
 화면을 사용하는 동안 개발 서버를 실행한 터미널을 켜둔다.
 
-## 빌드
+## 빌드 및 코드 검사
 
 web 폴더에서 실행한다.
 
 ```bash
 npm run build
+npm run lint
 ```
 
 빌드 결과는 web/dist 폴더에 생성된다.
+
+## 인증 기능 확인 결과
+
+2026-12-07 로컬 환경에서 수동으로 확인했다.
+
+- 회원가입 성공 후 자동 로그인
+- 새로고침 후 로그인 상태 유지
+- 로그아웃 후 로그인 화면 표시
+- 기존 계정으로 재로그인
+- 잘못된 비밀번호로 로그인할 때 오류 메시지 표시
+- 회원가입 시 12자 미만 비밀번호 입력 차단
+- 이미 가입된 이메일로 회원가입할 때 오류 메시지 표시
+- 배포용 빌드 성공
+- lint 검사 통과
+
+회원가입 화면은 비밀번호를 12자 이상 입력하도록 검사한다.
+Firebase 서버의 비밀번호 정책은 별도 설정 사항이다.
+
+## 의존성 관리
+
+Firebase 설치 후 npm audit에서 발견된 간접 의존성 문제를 처리하기 위해
+`@firebase/firestore`가 사용하는 `@grpc/grpc-js`를
+package.json의 overrides로 1.14.7에 고정했다.
+
+적용 후 npm audit에서 취약점 0건을 확인했다.
+현재 확인한 기능은 웹 인증이며, Firestore 기능은 구현 후 별도로 검증할 예정이다.
+Firebase 업데이트 시 이 override의 필요성을 다시 확인한다.
+
+## 참고 자료 및 AI 활용
+
+- 수업 7주차 React·Firebase 자료: Firebase 연결과 인증 화면 구성 참고
+- [Firebase 이메일·비밀번호 인증 문서](https://firebase.google.com/docs/auth/web/password-auth): 회원가입과 로그인 API 사용법 참고
+- [Vite 환경변수 문서](https://vite.dev/guide/env-and-mode.html): 환경변수 설정 방법 참고
+- React·Vite 기본 템플릿을 사용하고 서비스 소개 화면으로 수정했다.
+- ChatGPT가 제안한 Firebase 초기화, 인증 화면, 로그인 상태 처리, 스타일 코드를 사용하고 프로젝트에 적용했다.
+- AI 도움을 받아 의존성 오류를 확인하고 설정을 수정했으며, 적용한 결과는 로컬 기능 테스트와 빌드·lint 검사로 확인했다.
