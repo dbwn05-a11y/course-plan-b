@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import CourseForm from './CourseForm'
+import SectionManager from './SectionManager'
 import {
   createCourse,
   deleteCourse,
@@ -149,6 +150,20 @@ function CourseManager({ userId }) {
     setEditingCourse(null)
     setMessage('')
   }
+    function handleSectionsChange(courseId, sections) {
+    setCourses(previous =>
+      previous.map(course =>
+        course.courseId === courseId
+          ? { ...course, sections }
+          : course,
+      ),
+    )
+  }
+
+  function handleSectionBusyChange(isBusy) {
+    pending.current = isBusy
+    setOperation(isBusy ? 'section' : '')
+  }
 
   if (loading) {
     return <p role="status">강의 목록을 불러오고 있어요…</p>
@@ -194,8 +209,8 @@ function CourseManager({ userId }) {
         onSave={handleSave}
         onCancel={cancelEdit}
         busy={operation === 'save'}
-        disabled={
-          operation === 'delete' ||
+               disabled={
+          (busy && operation !== 'save') ||
           (!editingCourse && courses.length >= MAX_COURSES)
         }
       />
@@ -214,7 +229,14 @@ function CourseManager({ userId }) {
             <li key={course.courseId} className="course-card">
               <h3>{course.name}</h3>
               <p>{course.credits}학점</p>
-
+              
+               <SectionManager
+                userId={userId}
+                course={course}
+                disabled={busy}
+                onChange={handleSectionsChange}
+                onBusyChange={handleSectionBusyChange}
+              />
               <div className="course-actions">
                 <button
                   type="button"
