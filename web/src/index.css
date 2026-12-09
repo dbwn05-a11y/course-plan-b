@@ -129,3 +129,72 @@ input:focus-visible {
     font-size: 28px;
   }
 }
+
+.course-panel {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.course-panel h2 {
+  font-size: 24px;
+}
+
+.course-form {
+  margin: 20px 0;
+  padding: 20px;
+  background-color: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+}
+
+.course-form h3,
+.course-card h3 {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.course-fields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.course-fields label {
+  font-weight: bold;
+}
+
+.course-fields input {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid #9ca3af;
+  border-radius: 8px;
+  background-color: white;
+  font: inherit;
+}
+
+.course-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.course-list {
+  display: grid;
+  gap: 16px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
