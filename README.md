@@ -83,9 +83,11 @@ npm run build
 
 빌드 결과는 `web/dist`에 생성된다. Firebase 설정 값을 변경한 경우 개발 서버를 다시 시작하고 배포용 파일도 다시 빌드한다.
 
-### JCloud 배포 준비
+### JCloud 배포
 
-웹 서버에서 `web/dist`의 내용을 제공한다. HTTPS 주소에서 분반 등록에 필요한 `crypto.randomUUID()` 동작을 확인하고, 외부 브라우저로 로그인, 화면 이동, 저장, 새로고침, 로그아웃과 재로그인을 점검한다. 2026년 12월 15일 문서 작성 시점에는 JCloud 주소와 외부 접속 결과를 아직 확인하지 않았다. 채점용 계정 정보는 LMS 제출란에만 작성한다.
+JCloud의 Nginx에서 `web/dist`의 내용을 제공한다. 2026년 12월 15일 외부 브라우저로 [배포 화면](http://s.jedutools.io:20085/)을 열고 로그인·회원가입 화면 전환을 확인했다. HTTPS 설정과 배포 환경의 로그인·저장·재접속 검증은 남아 있다. HTTP 주소에는 비밀번호를 입력하지 않는다. 채점용 계정 정보는 LMS 제출란에만 작성한다.
+
+분반은 강의 문서 안에 배열로 저장한다. 새 분반에는 해당 강의에서 사용하지 않는 첫 번호를 붙인다. 예를 들어 `section-1`과 `section-3`이 있으면 `section-2`를 사용한다. 분반명을 수정해도 ID는 유지한다. 수업 시간 입력 행의 번호는 화면에서만 사용한다.
 
 ## 디자인 패턴 8종
 
@@ -104,11 +106,12 @@ npm run build
 
 ## 테스트와 GitHub Actions
 
-2026년 12월 15일 기준 자동 테스트 24개가 모두 통과했다.
+2026년 12월 15일 기준 자동 테스트 26개가 모두 통과했다.
 
 | 검사 | 확인한 내용 | 결과 |
 | --- | --- | --- |
 | [시간표 생성](web/src/timetableGenerator.test.js) | 충돌, 연속 수업, 신청 불가, 추천 기준, 최대 729개 조합과 상위 10개 제한 | 15/15 통과 |
+| [분반 ID](web/src/createSectionId.test.js) | 강의별 번호 부여와 기존 ID가 섞인 경우의 중복 방지 | 2/2 통과 |
 | [저장 서비스](web/src/savedTimetableService.test.js) | 조회, 중복 요청 방지, 저장·복원 실패 처리, 마지막 삭제 취소, 구독 해제 | 9/9 통과 |
 
 저장 서비스 테스트는 메모리의 `Map`으로 저장소를 대체한다. 실제 Firestore와 연결한 결과는 아래에 따로 기록했다.
@@ -196,4 +199,5 @@ Firebase 업데이트 시 이 override의 필요성을 다시 확인한다.
 - 수업 7주차 React·Firebase 자료와 [Firebase 인증 문서](https://firebase.google.com/docs/auth/web/password-auth), [Firestore 문서](https://firebase.google.com/docs/firestore/)를 인증과 데이터 연동에 참고했다.
 - React·Vite 기본 템플릿을 사용하고 [Vite 환경변수 문서](https://vite.dev/guide/env-and-mode.html)를 참고해 Firebase 설정을 분리했다.
 - ChatGPT와 Codex의 도움으로 Firebase 초기화와 인증, 강의·분반 관리, 시간 검증, 추천 알고리즘, 저장·복원, 반응형 화면 코드를 작성하고 의존성 문제를 점검했다. 자동 테스트, GitHub Actions 설정과 설계 문서 작성에도 AI를 활용했다.
+- JCloud의 HTTP 환경에서 분반 등록이 실패할 가능성을 검토할 때 Codex를 활용했다. UUID 직접 생성 코드를 강의별 빈 번호를 찾는 방식으로 바꾸고 테스트를 작성하는 데도 도움을 받았다.
 - 제안된 코드를 프로젝트에 적용한 뒤 lint, 자동 테스트, 빌드와 로컬 브라우저 동작으로 확인했다. Firestore 권한은 규칙 플레이그라운드에서 별도로 검사했다. 구현 단위별 변경 내용과 검증 근거는 위 PR과 설계 문서에 기록했다.
