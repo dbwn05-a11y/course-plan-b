@@ -2,14 +2,16 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createSectionId } from './createSectionId.js'
 
-test('randomUUID가 있으면 브라우저에서 생성한 ID를 그대로 사용한다', () => {
-  const id = 'a974f63a-de12-4cc4-8d38-75b205baa261'
-  assert.equal(createSectionId({ randomUUID: () => id }), id)
+test('새 강의는 1번부터 시작하고 이미 사용한 번호는 건너뛴다', () => {
+  assert.equal(createSectionId([]), 'section-1')
+  const sections = [{ sectionId: 'section-1' }, { sectionId: 'section-2' }]
+  assert.equal(createSectionId(sections), 'section-3')
 })
 
-test('randomUUID가 없어도 분반과 수업 시간 행에 UUID v4를 부여한다', () => {
-  const source = { getRandomValues: bytes => bytes.fill(0xff) }
-  assert.equal(createSectionId(source), 'ffffffff-ffff-4fff-bfff-ffffffffffff')
-  source.getRandomValues = bytes => bytes.fill(0)
-  assert.equal(createSectionId(source), '00000000-0000-4000-8000-000000000000')
+test('기존 형식의 ID와 새 번호가 섞여 있어도 중복되지 않는다', () => {
+  const sections = [
+    { sectionId: 'a974f63a-de12-4cc4-8d38-75b205baa261' },
+    { sectionId: 'section-1' },
+  ]
+  assert.equal(createSectionId(sections), 'section-2')
 })

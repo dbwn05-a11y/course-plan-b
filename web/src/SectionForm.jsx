@@ -1,5 +1,4 @@
 import { useId, useState } from 'react'
-import { createSectionId } from './createSectionId'
 
 function toTimeText(minutes) {
   const hours = String(Math.floor(minutes / 60)).padStart(2, '0')
@@ -17,9 +16,9 @@ function toMinutes(value) {
   return hours * 60 + minutes
 }
 
-function newMeeting() {
+function newMeeting(rowId = 1) {
   return {
-    rowId: createSectionId(),
+    rowId,
     day: 1,
     start: '09:00',
     end: '10:00',
@@ -41,14 +40,20 @@ function SectionForm({
   const [message, setMessage] = useState('')
   const [meetings, setMeetings] = useState(() =>
     section
-      ? section.meetings.map(meeting => ({
-          rowId: createSectionId(),
+      ? section.meetings.map((meeting, index) => ({
+          rowId: index + 1,
           day: meeting.day,
           start: toTimeText(meeting.startMin),
           end: toTimeText(meeting.endMin),
         }))
       : [newMeeting()],
   )
+
+  function addMeeting() {
+    // 중간 행을 지워도 남은 행의 번호는 유지한다.
+    const lastRow = meetings[meetings.length - 1]
+    setMeetings([...meetings, newMeeting(lastRow.rowId + 1)])
+  }
 
   function changeMeeting(rowId, field, value) {
     setMeetings(previous =>
@@ -190,12 +195,7 @@ function SectionForm({
           </fieldset>
         ))}
 
-        <button
-          type="button"
-          onClick={() =>
-            setMeetings(previous => [...previous, newMeeting()])
-          }
-        >
+        <button type="button" onClick={addMeeting}>
           수업 시간 추가
         </button>
 

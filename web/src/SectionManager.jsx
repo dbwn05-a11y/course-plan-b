@@ -77,7 +77,7 @@ function SectionManager({
         )
       : [
           ...sections,
-          { ...data, sectionId: createSectionId() },
+          { ...data, sectionId: createSectionId(sections) },
         ]
 
     const saved = await saveSections(
