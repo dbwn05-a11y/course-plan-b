@@ -28,7 +28,7 @@ function SaveTimetableForm({ service, timetable, rank, disabled }) {
   }
 
   return (
-    <form className="course-fields" onSubmit={submit}>
+    <form className="course-fields save-form" onSubmit={submit}>
       <input
         aria-label={`추천 시간표 ${rank} 저장 이름`}
         placeholder="시간표 이름을 입력하세요"
@@ -131,9 +131,14 @@ function SavedList({ service, disabled }) {
   }
 
   return (
-    <section className="timetable-panel" id="saved-plans" aria-busy={busy}>
-      <h2>저장한 시간표 {ready && `(${plans.length})`}</h2>
-      <p className="hint">저장 당시의 강의와 분반을 보여 줍니다.</p>
+    <section className="timetable-panel" aria-label="저장한 시간표" aria-busy={busy}>
+      <div className="page-title">
+        <div>
+          <h2>저장한 시간표 {ready && <small>{plans.length}개</small>}</h2>
+          <p>저장 당시의 강의와 분반을 보여 줍니다.</p>
+        </div>
+        <a href="#planner" className="link">시간표 만들기 →</a>
+      </div>
       {busy && <p role="status">{ready ? '처리 중…' : '시간표를 불러오는 중…'}</p>}
       {message && <p role="status">{message}</p>}
       {!ready && error && (
@@ -163,7 +168,7 @@ function SavedList({ service, disabled }) {
   )
 }
 
-function SavedTimetablePanel({ userId, courses, disabled }) {
+function SavedTimetablePanel({ userId, courses, disabled, page }) {
   const [service] = useState(
     () => new SavedTimetableService(new FirestoreTimetableAdapter(userId)),
   )
@@ -174,20 +179,19 @@ function SavedTimetablePanel({ userId, courses, disabled }) {
 
   return (
     <>
-      <TimetablePanel
-        key={JSON.stringify(courses)}
-        courses={courses}
-        disabled={disabled}
-        renderSave={(timetable, rank) => (
-          <SaveTimetableForm
-            service={service}
-            timetable={timetable}
-            rank={rank}
-            disabled={disabled}
-          />
-        )}
-      />
-      <SavedList service={service} disabled={disabled} />
+      <div hidden={page !== 'planner'}>
+        <TimetablePanel
+          key={JSON.stringify(courses)}
+          courses={courses}
+          disabled={disabled}
+          renderSave={(timetable, rank) => (
+            <SaveTimetableForm service={service} timetable={timetable} rank={rank} disabled={disabled} />
+          )}
+        />
+      </div>
+      <div hidden={page !== 'saved-plans'}>
+        <SavedList service={service} disabled={disabled} />
+      </div>
     </>
   )
 }

@@ -68,6 +68,7 @@ function AuthForm() {
         <input
           id="email"
           type="email"
+          placeholder="name@example.com"
           autoComplete="username"
           value={email}
           onChange={event => setEmail(event.target.value)}
@@ -79,6 +80,7 @@ function AuthForm() {
         <input
           id="password"
           type="password"
+          placeholder={isSignup ? '12자 이상 입력' : '비밀번호 입력'}
           autoComplete={isSignup ? 'new-password' : 'current-password'}
           value={password}
           onChange={event => setPassword(event.target.value)}
@@ -111,7 +113,7 @@ function AuthForm() {
         onClick={changeMode}
         disabled={busy}
       >
-        {isSignup ? '로그인 화면으로' : '회원가입 화면으로'}
+        {isSignup ? '이미 계정이 있나요? 로그인' : '처음 오셨나요? 회원가입'}
       </button>
     </section>
   )
