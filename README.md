@@ -85,7 +85,11 @@ npm run build
 
 ### JCloud 배포
 
-JCloud의 Nginx에서 `web/dist`의 내용을 제공한다. 2026년 12월 15일 외부 브라우저로 [배포 화면](http://s.jedutools.io:20085/)을 열고 로그인·회원가입 화면 전환을 확인했다. HTTPS 설정과 배포 환경의 로그인·저장·재접속 검증은 남아 있다. HTTP 주소에는 비밀번호를 입력하지 않는다. 채점용 계정 정보는 LMS 제출란에만 작성한다.
+JCloud의 Ubuntu 서버에서 Nginx로 `web/dist`의 파일을 제공한다. 2026년 12월 15일 [PR #17](https://github.com/dbwn05-a11y/course-plan-b/pull/17)을 병합한 [968f565](https://github.com/dbwn05-a11y/course-plan-b/commit/968f5658ac73da9e3f9d6d7569ddc8e7a508f023) 버전을 배포했다.
+
+- [외부 접속 주소](http://s.jedutools.io:20085/)에서 첫 화면이 열리고 로그인과 회원가입 화면이 전환되는 것을 확인했다.
+- 공개 주소는 HTTP이므로 비밀번호를 입력하지 않는다. 로그인 이후 기능은 SSH 터널로 같은 서버에 접속해 확인했다. 공개 HTTPS 설정과 해당 주소에서의 로그인 검증은 남아 있다.
+- 채점용 계정 정보는 LMS 제출란에만 작성한다.
 
 분반은 강의 문서 안에 배열로 저장한다. 새 분반에는 해당 강의에서 사용하지 않는 첫 번호를 붙인다. 예를 들어 `section-1`과 `section-3`이 있으면 `section-2`를 사용한다. 분반명을 수정해도 ID는 유지한다. 수업 시간 입력 행의 번호는 화면에서만 사용한다.
 
@@ -116,13 +120,26 @@ JCloud의 Nginx에서 `web/dist`의 내용을 제공한다. 2026년 12월 15일 
 
 저장 서비스 테스트는 메모리의 `Map`으로 저장소를 대체한다. 실제 Firestore와 연결한 결과는 아래에 따로 기록했다.
 
-[CI 설정](.github/workflows/ci.yml)에 따라 push와 `main` 대상 PR에서 Ubuntu와 Node.js 24를 사용해 `npm ci`, `npm run lint`, `npm test`, `npm run build`를 순서대로 실행한다. UI 개선 병합 커밋 [494f86e](https://github.com/dbwn05-a11y/course-plan-b/commit/494f86e1f96109a77eaa96260ef216d58849c089)의 [GitHub Actions 실행 #10](https://github.com/dbwn05-a11y/course-plan-b/actions/runs/49485294560)이 성공했다.
+[CI 설정](.github/workflows/ci.yml)에 따라 push와 `main` 대상 PR에서 Ubuntu와 Node.js 24를 사용해 `npm ci`, `npm run lint`, `npm test`, `npm run build`를 순서대로 실행한다. 배포한 버전의 [GitHub Actions 실행 #18](https://github.com/dbwn05-a11y/course-plan-b/actions/runs/49499740252)이 성공했다.
 
 ### 로컬 화면과 실제 Firestore
 
 - [시간표 만들기](docs/timetable-design.md)에서 분반이 없는 강의의 안내를 확인했다. 신청 가능한 강의만 선택해 후보 3개를 만들고 1번과 3번을 비교했다.
 - [저장과 복원](docs/saved-timetable-design.md)에서 이름 수정 후 새로고침, 삭제 취소, 재로그인 후 조회를 확인했다. 저장한 분반과 수업 시간이 유지됐다.
 - Firebase 규칙 플레이그라운드에서 강의와 시간표 경로의 접근 권한을 검사했다. 별도 계정으로 로그인해 다른 사용자의 데이터 변경을 시도하는 검증은 남아 있다.
+
+### JCloud 배포본 검증
+
+2026년 12월 15일 Edge에서 SSH 터널을 통해 배포본을 열고 실제 Firebase 계정 두 개로 확인했다.
+
+| 확인 항목 | 실행한 내용 | 결과 |
+| --- | --- | --- |
+| 분반 등록 | 계정 A에서 `테스트2`의 01분반을 월요일 09:00–10:00로 등록 | 새로고침 후에도 분반 1개 유지 |
+| 충돌 제외와 비교 | `테스트 강의`와 `테스트2`를 선택해 시간표를 생성하고 두 후보를 비교 | 월요일에 겹치는 조합이 빠지고 월·화, 월·수 두 후보만 표시됨. 각각 6학점, 공강 3일, 대기 0분 |
+| 저장과 조회 | 월·화 후보를 `JCloud 테스트 월화`로 저장하고 새로고침 | 기존 시간표와 새 시간표가 함께 표시되고 새 시간표의 두 분반과 시간이 유지됨 |
+| 계정 전환 | 계정 A에서 로그아웃한 뒤 계정 B로 로그인 | A의 강의 6개와 시간표 2개가 B 화면에 나타나지 않음. B의 강의와 시간표는 모두 0개 |
+
+계정 전환 검사는 화면에 표시되는 목록을 확인했다. 다른 UID의 문서에 대한 접근 거부는 아래 [Firestore 보안 규칙 테스트](#firestore-보안-규칙-테스트)에서 모의 요청으로 확인했다.
 
 ## 인증 기능 확인 결과
 
@@ -183,6 +200,8 @@ users/userA/courses/course1 경로를 대상으로 검증했다.
 - [PR #10](https://github.com/dbwn05-a11y/course-plan-b/pull/10)에서 시간표 생성·추천·비교 및 GitHub Actions를 추가했다.
 - [PR #12](https://github.com/dbwn05-a11y/course-plan-b/pull/12)에서 사용자별 저장과 삭제 취소를 구현했다.
 - [PR #14](https://github.com/dbwn05-a11y/course-plan-b/pull/14)에서 주요 화면을 메뉴로 구분하고 반응형 레이아웃을 적용했다.
+- [PR #16](https://github.com/dbwn05-a11y/course-plan-b/pull/16)에서 README와 디자인 패턴 8종의 설계·검증 기록을 정리했다.
+- [PR #17](https://github.com/dbwn05-a11y/course-plan-b/pull/17)에서 분반 ID 생성 방식을 바꾸고 테스트 2개를 추가했다.
 
 ## 의존성 관리
 
@@ -199,5 +218,5 @@ Firebase 업데이트 시 이 override의 필요성을 다시 확인한다.
 - 수업 7주차 React·Firebase 자료와 [Firebase 인증 문서](https://firebase.google.com/docs/auth/web/password-auth), [Firestore 문서](https://firebase.google.com/docs/firestore/)를 인증과 데이터 연동에 참고했다.
 - React·Vite 기본 템플릿을 사용하고 [Vite 환경변수 문서](https://vite.dev/guide/env-and-mode.html)를 참고해 Firebase 설정을 분리했다.
 - ChatGPT와 Codex의 도움으로 Firebase 초기화와 인증, 강의·분반 관리, 시간 검증, 추천 알고리즘, 저장·복원, 반응형 화면 코드를 작성하고 의존성 문제를 점검했다. 자동 테스트, GitHub Actions 설정과 설계 문서 작성에도 AI를 활용했다.
-- JCloud의 HTTP 환경에서 분반 등록이 실패할 가능성을 검토할 때 Codex를 활용했다. UUID 직접 생성 코드를 강의별 빈 번호를 찾는 방식으로 바꾸고 테스트를 작성하는 데도 도움을 받았다.
+- JCloud의 HTTP 환경에서 분반 등록이 실패할 가능성을 검토할 때 Codex를 활용했다. UUID 직접 생성 코드를 강의별 빈 번호를 찾는 방식으로 바꾸고 테스트를 작성하는 데도 도움을 받았다. 배포 후에는 Codex로 브라우저에서 분반 등록, 시간표 비교·저장, 계정 전환 후 목록을 확인하고 결과를 정리했다.
 - 제안된 코드를 프로젝트에 적용한 뒤 lint, 자동 테스트, 빌드와 로컬 브라우저 동작으로 확인했다. Firestore 권한은 규칙 플레이그라운드에서 별도로 검사했다. 구현 단위별 변경 내용과 검증 근거는 위 PR과 설계 문서에 기록했다.
