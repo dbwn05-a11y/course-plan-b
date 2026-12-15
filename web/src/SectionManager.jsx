@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { createSectionId } from './createSectionId'
 import SectionForm from './SectionForm'
 import { updateCourseSections } from './courseRepository'
 
@@ -76,7 +77,7 @@ function SectionManager({
         )
       : [
           ...sections,
-          { ...data, sectionId: crypto.randomUUID() },
+          { ...data, sectionId: createSectionId() },
         ]
 
     const saved = await saveSections(

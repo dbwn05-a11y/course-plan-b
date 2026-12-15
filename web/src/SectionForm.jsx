@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import { createSectionId } from './createSectionId'
 
 function toTimeText(minutes) {
   const hours = String(Math.floor(minutes / 60)).padStart(2, '0')
@@ -18,7 +19,7 @@ function toMinutes(value) {
 
 function newMeeting() {
   return {
-    rowId: crypto.randomUUID(),
+    rowId: createSectionId(),
     day: 1,
     start: '09:00',
     end: '10:00',
@@ -41,7 +42,7 @@ function SectionForm({
   const [meetings, setMeetings] = useState(() =>
     section
       ? section.meetings.map(meeting => ({
-          rowId: crypto.randomUUID(),
+          rowId: createSectionId(),
           day: meeting.day,
           start: toTimeText(meeting.startMin),
           end: toTimeText(meeting.endMin),
