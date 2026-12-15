@@ -26,7 +26,7 @@ function errorMessage(error) {
   return error.message ?? '처리하지 못했습니다. 다시 시도해 주세요.'
 }
 
-function CourseManager({ userId }) {
+function CourseManager({ userId, page }) {
   const [courses, setCourses] = useState([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
@@ -141,6 +141,10 @@ function CourseManager({ userId }) {
     }
   }
 
+  useEffect(() => {
+    if (editingCourse) document.getElementById('course-name')?.focus()
+  }, [editingCourse])
+
   function startEdit(course) {
     setEditingCourse(course)
     setMessage('')
@@ -151,7 +155,8 @@ function CourseManager({ userId }) {
     setEditingCourse(null)
     setMessage('')
   }
-    function handleSectionsChange(courseId, sections) {
+
+  function handleSectionsChange(courseId, sections) {
     setCourses(previous =>
       previous.map(course =>
         course.courseId === courseId
@@ -194,76 +199,92 @@ function CourseManager({ userId }) {
     <section className="course-panel" aria-busy={busy}>
       <SavedTimetablePanel
         key={userId}
+        page={page}
         userId={userId}
         courses={courses}
         disabled={busy}
       />
-      <h2>강의 관리 ({courses.length}/{MAX_COURSES})</h2>
+      <section hidden={page !== 'courses'}>
+        <div className="page-title">
+          <div>
+            <h2>강의 관리 <small>{courses.length}/{MAX_COURSES}</small></h2>
+            <p>강의를 등록한 뒤 분반 관리에서 수업 시간과 신청 상태를 설정하세요.</p>
+          </div>
+          <a className="link" href="#planner">시간표 만들기 →</a>
+        </div>
+        {message && (
+          <p className="error" role="alert">
+            {message}
+          </p>
+        )}
 
-      {message && (
-        <p className="error" role="alert">
-          {message}
-        </p>
-      )}
+        {notice && <p role="status">{notice}</p>}
 
-      {notice && <p role="status">{notice}</p>}
+        {operation === 'delete' && <p role="status">삭제 중…</p>}
 
-      {operation === 'delete' && <p role="status">삭제 중…</p>}
+        <CourseForm
+          key={editingCourse?.courseId ?? 'new'}
+          course={editingCourse}
+          onSave={handleSave}
+          onCancel={cancelEdit}
+          busy={operation === 'save'}
+          disabled={
+            (busy && operation !== 'save') ||
+            (!editingCourse && courses.length >= MAX_COURSES)
+          }
+        />
 
-      <CourseForm
-        key={editingCourse?.courseId ?? 'new'}
-        course={editingCourse}
-        onSave={handleSave}
-        onCancel={cancelEdit}
-        busy={operation === 'save'}
-               disabled={
-          (busy && operation !== 'save') ||
-          (!editingCourse && courses.length >= MAX_COURSES)
-        }
-      />
+        {courses.length >= MAX_COURSES && (
+          <p className="hint">
+            강의는 최대 6개까지 등록할 수 있습니다.
+          </p>
+        )}
 
-      {courses.length >= MAX_COURSES && (
-        <p className="hint">
-          강의는 최대 6개까지 등록할 수 있습니다.
-        </p>
-      )}
-
-      {courses.length === 0 ? (
-        <p>등록한 강의가 없습니다. 첫 강의를 등록해 주세요.</p>
-      ) : (
-        <ul className="course-list">
-          {courses.map(course => (
-            <li key={course.courseId} className="course-card">
-              <h3>{course.name}</h3>
-              <p>{course.credits}학점</p>
-              
-               <SectionManager
-                userId={userId}
-                course={course}
-                disabled={busy}
-                onChange={handleSectionsChange}
-                onBusyChange={handleSectionBusyChange}
-              />
-              <div className="course-actions">
-                <button
-                  type="button"
-                  onClick={() => startEdit(course)}
-                  disabled={busy}
-                >
-                  수정
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(course)}
-                  disabled={busy}
-                >
-                  삭제
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+        {courses.length === 0 ? (
+          <p>등록한 강의가 없습니다. 첫 강의를 등록해 주세요.</p>
+        ) : (
+          <ul className="course-list">
+            {courses.map(course => (
+              <li key={course.courseId} className="course-card">
+                <div className="course-title">
+                  <h3>{course.name}</h3>
+                  <span>{course.credits}학점</span>
+                  <div className="course-actions">
+                    <button
+                      type="button"
+                      onClick={() => startEdit(course)}
+                      disabled={busy}
+                    >
+                      강의 수정
+                    </button>
+                    <button
+                      type="button"
+                      className="danger"
+                      onClick={() => handleDelete(course)}
+                      disabled={busy}
+                    >
+                      강의 삭제
+                    </button>
+                  </div>
+                </div>
+                <details className="sections">
+                  <summary>
+                    분반 관리 · {(course.sections ?? []).length}/3
+                    <span>{course.sections?.length ? '시간 및 신청 상태' : '분반 등록하기'}</span>
+                  </summary>
+                  <SectionManager
+                    userId={userId}
+                    course={course}
+                    disabled={busy}
+                    onChange={handleSectionsChange}
+                    onBusyChange={handleSectionBusyChange}
+                  />
+                </details>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
     </section>
   )
 }

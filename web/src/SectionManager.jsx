@@ -174,13 +174,13 @@ function SectionManager({
       ) : (
         <ul className="course-list">
           {sections.map(section => (
-            <li key={section.sectionId} className="course-card">
+            <li key={section.sectionId} className="course-card" data-unavailable={section.unavailable}>
               <h4>{section.label} 분반</h4>
 
               <p>
                 {section.unavailable
-                  ? '신청하지 못한 분반'
-                  : '시간표 생성에 사용할 분반'}
+                  ? '신청 불가'
+                  : '신청 가능'}
               </p>
 
               <ul>
@@ -204,6 +204,7 @@ function SectionManager({
 
                 <button
                   type="button"
+                  className="danger"
                   onClick={() => handleDelete(section)}
                   disabled={locked}
                 >
