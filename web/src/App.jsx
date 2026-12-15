@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { onAuthStateChanged, signOut } from 'firebase/auth'
 import { auth } from './firebase'
 import AuthForm from './AuthForm'
+import CourseManager from './CourseManager'
 
 function App() {
   const [user, setUser] = useState(null)
@@ -67,6 +68,8 @@ function App() {
           >
             {loggingOut ? '로그아웃 중…' : '로그아웃'}
           </button>
+          
+          <CourseManager key={user.uid} userId={user.uid} />
         </section>
       ) : (
         <AuthForm />
