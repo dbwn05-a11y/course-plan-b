@@ -268,3 +268,122 @@ input:focus-visible {
   margin: 0;
   padding: 0;
 }
+
+.timetable-panel {
+  margin-bottom: 32px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.timetable-panel .hint {
+  margin-bottom: 16px;
+}
+
+.timetable-panel .course-fields {
+  margin-top: 20px;
+  gap: 12px;
+}
+
+.timetable-panel legend {
+  margin-bottom: 16px;
+  font-weight: bold;
+}
+
+.timetable-panel .selection-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 12px 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background-color: #f9fafb;
+  cursor: pointer;
+  font-weight: normal;
+}
+
+.timetable-panel .selection-label input[type="checkbox"] {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  accent-color: #24705a;
+  cursor: pointer;
+}
+
+.timetable-panel .selection-label:has(input:checked) {
+  background-color: #eef8f3;
+  border-color: #8cc4ae;
+}
+
+.timetable-panel select {
+  width: 100%;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background-color: white;
+  font: inherit;
+}
+
+.timetable-panel select:focus-visible {
+  outline: 3px solid #24705a;
+  outline-offset: 3px;
+}
+
+.timetable-panel button {
+  background-color: #24705a;
+  border-color: #24705a;
+}
+
+.timetable-panel button:hover:not(:disabled) {
+  background-color: #19503f;
+}
+
+.timetable-results {
+  margin-top: 28px;
+}
+
+.timetable-card {
+  margin-top: 10px;
+  background-color: #ffffff;
+}
+
+.timetable-card p {
+  font-size: 15px;
+  line-height: 1.8;
+}
+
+.timetable-courses {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.timetable-courses li {
+  padding: 12px;
+  background-color: #f5f7f6;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.comparison-panel {
+  margin-top: 32px;
+  padding-top: 24px;
+  border-top: 1px solid #d1d5db;
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 600px) {
+  .comparison-grid {
+    grid-template-columns: 1fr;
+  }
+}

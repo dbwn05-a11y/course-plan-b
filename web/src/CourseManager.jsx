@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import CourseForm from './CourseForm'
 import SectionManager from './SectionManager'
+import TimetablePanel from './TimetablePanel'
 import {
   createCourse,
   deleteCourse,
@@ -191,6 +192,11 @@ function CourseManager({ userId }) {
 
   return (
     <section className="course-panel" aria-busy={busy}>
+            <TimetablePanel
+        key={JSON.stringify(courses)}
+        courses={courses}
+        disabled={busy}
+      />
       <h2>강의 관리 ({courses.length}/{MAX_COURSES})</h2>
 
       {message && (
