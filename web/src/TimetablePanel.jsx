@@ -10,6 +10,29 @@ function timeText(minutes) {
   return `${hours}:${remainder}`
 }
 
+export function TimetableCourses({ courses }) {
+  return (
+    <ul className="timetable-courses">
+      {courses.map(course => (
+        <li key={course.courseId}>
+          <strong>
+            {course.name} / {course.section.label}분반
+          </strong>
+
+          {course.section.meetings.map(meeting => (
+            <p
+              key={`${meeting.day}-${meeting.startMin}-${meeting.endMin}`}
+            >
+              {DAYS[meeting.day]}요일{' '}
+              {timeText(meeting.startMin)} ~ {timeText(meeting.endMin)}
+            </p>
+          ))}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 function TimetableCard({ timetable, rank }) {
   return (
     <article className="course-card timetable-card">
@@ -19,29 +42,12 @@ function TimetableCard({ timetable, rank }) {
       <p>주간 공강 {timetable.freeDays}일</p>
       <p>수업 사이 대기 시간 {timetable.gapMinutes}분</p>
 
-      <ul className="timetable-courses">
-        {timetable.selectedCourses.map(course => (
-          <li key={course.courseId}>
-            <strong>
-              {course.name} / {course.section.label}분반
-            </strong>
-
-            {course.section.meetings.map(meeting => (
-              <p
-                key={`${meeting.day}-${meeting.startMin}-${meeting.endMin}`}
-              >
-                {DAYS[meeting.day]}요일{' '}
-                {timeText(meeting.startMin)} ~ {timeText(meeting.endMin)}
-              </p>
-            ))}
-          </li>
-        ))}
-      </ul>
+      <TimetableCourses courses={timetable.selectedCourses} />
     </article>
   )
 }
 
-function TimetablePanel({ courses, disabled = false }) {
+function TimetablePanel({ courses, disabled = false, renderSave }) {
   const [priority, setPriority] = useState('freeDays')
   const [result, setResult] = useState(null)
   const [compareIds, setCompareIds] = useState([])
@@ -182,6 +188,7 @@ function TimetablePanel({ courses, disabled = false }) {
                   timetable={timetable}
                   rank={index + 1}
                 />
+                {renderSave?.(timetable, index + 1)}
               </div>
             ))}
           </div>
